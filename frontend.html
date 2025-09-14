@@ -1,0 +1,87 @@
+<script>
+  // Update only the login and register handlers — rest of your code unchanged
+
+  // Login button (replaced: calls backend API)
+const loginBtn = document.getElementById('login-btn');
+loginBtn.addEventListener('click', async function() {
+    const emailOrId = document.getElementById('login-email').value.trim();
+    const password = document.getElementById('login-password').value;
+
+    if (!emailOrId || !password) {
+        alert('Please enter your email/student ID and password.');
+        return;
+    }
+
+    try {
+        const res = await fetch(`${API_BASE}/api/auth/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ emailOrId, password })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+            alert(data.msg || 'Login failed');
+            return;
+        }
+
+        // store token + user info (demo). In production prefer secure HttpOnly cookie.
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('user', JSON.stringify(data.user));
+
+        alert('Login successful! Redirecting to dashboard...');
+        window.location.href = 'index.html';
+    } catch (err) {
+        console.error(err);
+        alert('Network/server error');
+    }
+});
+
+// Register button (replaced: calls backend API)
+const registerBtn = document.getElementById('register-btn');
+registerBtn.addEventListener('click', async function() {
+    const name = document.getElementById('register-name').value.trim();
+    const email = document.getElementById('register-email').value.trim();
+    const phone = document.getElementById('register-phone').value.trim();
+    const password = document.getElementById('register-password').value;
+    const confirmPassword = document.getElementById('confirm-password').value;
+    const activeUserType = document.querySelector('.user-type.active').getAttribute('data-type');
+
+    if (!name || !email || !phone || !password || !confirmPassword) {
+        alert('Please fill in all required fields.');
+        return;
+    }
+    if (password !== confirmPassword) {
+        alert('Passwords do not match. Please try again.');
+        return;
+    }
+
+    const payload = {
+        name,
+        email,
+        phone,
+        password,
+        role: activeUserType,
+        studentId: activeUserType === 'student' ? (document.getElementById('student-id').value.trim() || undefined) : undefined,
+        licenseNumber: activeUserType === 'driver' ? (document.getElementById('license-number').value.trim() || undefined) : undefined
+    };
+
+    try {
+        const res = await fetch(`${API_BASE}/api/auth/register`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) {
+            alert(data.msg || 'Registration failed');
+            return;
+        }
+        alert('Account created successfully! Please check your email for verification.');
+        // switch to login tab
+        tabs[0].click();
+    } catch (err) {
+        console.error(err);
+        alert('Network/server error');
+    }
+});
+</script>

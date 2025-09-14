@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="60" viewBox="0 0 200 60">
+  <!-- Background Rectangle -->
+  <rect width="200" height="60" rx="10" fill="#3498db" />
+  
+  <!-- Auto Icon -->
+  <g transform="translate(20, 15) scale(0.8)">
+    <!-- Auto Body -->
+    <path d="M10,25 L5,35 L5,40 H15 V35 L10,25 Z" fill="#ecf0f1" />
+    <rect x="15" y="25" width="30" height="15" fill="#ecf0f1" />
+    <path d="M45,25 L50,35 L50,40 H40 V35 L45,25 Z" fill="#ecf0f1" />
+    
+    <!-- Windows -->
+    <rect x="17" y="27" width="26" height="8" fill="#2c3e50" />
+    
+    <!-- Wheels -->
+    <circle cx="15" cy="40" r="5" fill="#2c3e50" />
+    <circle cx="40" cy="40" r="5" fill="#2c3e50" />
+    <circle cx="15" cy="40" r="2" fill="#7f8c8d" />
+    <circle cx="40" cy="40" r="2" fill="#7f8c8d" />
+  </g>
+  
+  <!-- Text -->
+  <text x="70" y="25" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#ffffff">MBU</text>
+  <text x="70" y="40" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#ffffff">TRANSPORT</text>
+  <text x="70" y="55" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#ffffff">CONNECT</text>
+</svg>

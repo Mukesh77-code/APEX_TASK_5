@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book an Auto - MBU Transport Connect</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="/">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="/"></script>
+    <style>
+        /* Additional styles specific to booking page */
+        .booking-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Payment Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            max-width: 500px;
+            animation: modalFadeIn 0.3s ease-out;
+        }
+        
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .close-modal {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .close-modal:hover {
+            color: #333;
+        }
+        
+        .payment-summary {
+            background-color: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+        }
+        
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+        
+        .summary-item.total {
+            font-weight: bold;
+            border-top: 1px solid #ddd;
+            padding-top: 0.5rem;
+            margin-top: 0.5rem;
+        }
+        
+        .payment-methods {
+            margin-bottom: 1.5rem;
+        }
+        
+        .payment-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .payment-option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1rem;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .payment-option:hover {
+            border-color: #0066cc;
+        }
+        
+        .payment-option input {
+            position: absolute;
+            opacity: 0;
+        }
+        
+        .payment-option input:checked + .option-icon {
+            background-color: #0066cc;
+            color: white;
+        }
+        
+        .option-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: #f1f1f1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            transition: all 0.2s ease;
+        }
+        
+        .option-label {
+            font-size: 0.9rem;
+            text-align: center;
+        }
+        
+        .payment-form {
+            margin-top: 1.5rem;
+        }
+        
+        /* Loading spinner and success styles */
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #0066cc;
+            border-radius: 50%;
+            margin: 0 auto 1rem;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .success-checkmark {
+            width: 60px;
+            height: 60px;
+            background-color: #28a745;
+            border-radius: 50%;
+            color: white;
+            font-size: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            animation: scaleIn 0.5s ease-out;
+        }
+        
+        @keyframes scaleIn {
+            0% { transform: scale(0); }
+            70% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .booking-form {
+            display: grid;
+            gap: 1.5rem;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .form-group label {
+            font-weight: 500;
+        }
+        
+        .form-group input, .form-group select {
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        
+        .map-container {
+            height: 400px;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        #map {
+            width: 100%;
+            height: 100%;
+        }
+        
+        .map-controls {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 1000;
+            background: white;
+            padding: 10px;
+            border-radius: 4px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .map-marker {
+            display: flex;
+            align-items: center;
+            font-weight: 500;
+        }
+        
+        .map-marker img {
+            width: 20px;
+            height: 20px;
+            margin-right: 8px;
+        }
+        
+        .fare-estimate {
+            background-color: #f8f9fa;
+            padding: 1rem;
+            border-radius: 4px;
+            margin-top: 1rem;
+        }
+        
+        .fare-breakdown {
+            margin-top: 1rem;
+            display: none;
+        }
+        
+        .fare-breakdown.visible {
+            display: block;
+        }
+        
+        .fare-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+        
+        .fare-total {
+            font-weight: bold;
+            border-top: 1px solid #ddd;
+            padding-top: 0.5rem;
+            margin-top: 0.5rem;
+        }
+        
+        .available-autos {
+            margin-top: 2rem;
+        }
+        
+        .auto-list {
+            display: grid;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .auto-card {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            gap: 1rem;
+        }
+        
+        .auto-info {
+            flex: 1;
+        }
+        
+        .auto-actions button {
+            background-color: #0066cc;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        
+        .transport-options {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        .transport-option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 15px 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .transport-option:hover {
+            border-color: #0066cc;
+            background-color: #f0f7ff;
+        }
+        
+        .transport-option input {
+            position: absolute;
+            opacity: 0;
+        }
+        
+        .transport-option input:checked + .transport-icon {
+            background-color: #0066cc;
+            color: white;
+        }
+        
+        .transport-option input:checked ~ span {
+            color: #0066cc;
+            font-weight: 600;
+        }
+        
+        .transport-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: #f5f5f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+            font-size: 24px;
+            transition: all 0.3s ease;
+        }
+        
+        .transport-option span {
+            font-size: 14px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="container">
+                <div class="logo">
+                    <img src="logo.svg" alt="MBU Transport Connect Logo">
+                </div>
+                <ul class="nav-links">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="booking.html" class="active">Book Auto</a></li>
+                    <li><a href="tracking.html">Track Ride</a></li>
+                    <li><a href="share.html">Share Ride</a></li>
+                    <li><a href="login.html">Login</a></li>
+                </ul>
+                <div class="mobile-menu-btn">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <div class="booking-container">
+            <h1>Book an Auto</h1>
+            <p>Fill in the details below to book an auto for your journey.</p>
+            
+            <div class="map-container">
+                <div id="map"></div>
+            </div>
+            
+            <form class="booking-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="pickup">Pickup Location</label>
+                        <input type="text" id="pickup" placeholder="MBU Campus" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="destination">Destination</label>
+                        <input type="text" id="destination" placeholder="Tirupati Bus Stand" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="date">Date</label>
+                        <input type="date" id="date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="time">Time</label>
+                        <input type="time" id="time" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="passengers">Number of Passengers</label>
+                        <select id="passengers" required>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                            <option value="6">6</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="ride-type">Ride Type</label>
+                        <select id="ride-type" required>
+                            <option value="individual">Individual</option>
+                            <option value="shared">Shared</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Transport Type</label>
+                    <div class="transport-options">
+                        <label class="transport-option">
+                            <input type="radio" name="transport-type" value="auto" checked>
+                            <div class="transport-icon auto-icon">🛺</div>
+                            <span>Auto Rickshaw</span>
+                        </label>
+                        <label class="transport-option">
+                            <input type="radio" name="transport-type" value="cab">
+                            <div class="transport-icon cab-icon">🚕</div>
+                            <span>Cab</span>
+                        </label>
+                        <label class="transport-option">
+                            <input type="radio" name="transport-type" value="bike">
+                            <div class="transport-icon bike-icon">🏍️</div>
+                            <span>Bike</span>
+                        </label>
+                        <label class="transport-option">
+                            <input type="radio" name="transport-type" value="electric">
+                            <div class="transport-icon electric-icon">⚡</div>
+                            <span>Electric Auto</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="fare-estimate">
+                    <h3>Estimated Fare: ₹75-90</h3>
+                    <button type="button" id="show-breakdown" class="btn secondary-btn">Show Breakdown</button>
+                    
+                    <div class="fare-breakdown" id="fare-breakdown">
+                        <div class="fare-item">
+                            <span>Base Fare</span>
+                            <span>₹30</span>
+                        </div>
+                        <div class="fare-item">
+                            <span>Distance (3.5 km)</span>
+                            <span>₹52.5</span>
+                        </div>
+                        <div class="fare-item">
+                            <span>Peak Hour Charge</span>
+                            <span>₹8.25</span>
+                        </div>
+                        <div class="fare-item">
+                            <span>Shared Ride Discount</span>
+                            <span>-₹0</span>
+                        </div>
+                        <div class="fare-item fare-total">
+                            <span>Total Fare</span>
+                            <span>₹90.75</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <button type="button" id="find-autos" class="btn primary-btn">Find Available Autos</button>
+            </form>
+            
+            <div class="available-autos" id="available-autos">
+                <h2>Available Autos</h2>
+                <div class="auto-list">
+                    <!-- Auto cards will be dynamically generated here -->
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Payment Modal -->
+    <div id="payment-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2>Payment Details</h2>
+            
+            <div class="payment-summary">
+                <div class="summary-item">
+                    <span>Ride Fare:</span>
+                    <span id="modal-fare">₹90.75</span>
+                </div>
+                <div class="summary-item">
+                    <span>Convenience Fee:</span>
+                    <span>₹5.00</span>
+                </div>
+                <div class="summary-item total">
+                    <span>Total Amount:</span>
+                    <span id="modal-total">₹95.75</span>
+                </div>
+            </div>
+            
+            <div class="payment-methods">
+                <h3>Select Payment Method</h3>
+                <div class="payment-options">
+                    <label class="payment-option">
+                        <input type="radio" name="payment-method" value="upi" checked>
+                        <span class="option-icon upi-icon">UPI</span>
+                        <span class="option-label">UPI Payment</span>
+                    </label>
+                    <label class="payment-option">
+                        <input type="radio" name="payment-method" value="card">
+                        <span class="option-icon card-icon">Card</span>
+                        <span class="option-label">Credit/Debit Card</span>
+                    </label>
+                    <label class="payment-option">
+                        <input type="radio" name="payment-method" value="cash">
+                        <span class="option-icon cash-icon">Cash</span>
+                        <span class="option-label">Cash on Delivery</span>
+                    </label>
+                </div>
+            </div>
+            
+            <div id="upi-payment" class="payment-form">
+                <div class="form-group">
+                    <label for="upi-id">UPI ID</label>
+                    <input type="text" id="upi-id" placeholder="username@upi">
+                </div>
+                <button id="pay-upi-btn" class="btn primary-btn">Pay Now</button>
+            </div>
+            
+            <div id="card-payment" class="payment-form" style="display: none;">
+                <div class="form-group">
+                    <label for="card-number">Card Number</label>
+                    <input type="text" id="card-number" placeholder="1234 5678 9012 3456">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="expiry-date">Expiry Date</label>
+                        <input type="text" id="expiry-date" placeholder="MM/YY">
+                    </div>
+                    <div class="form-group">
+                        <label for="cvv">CVV</label>
+                        <input type="password" id="cvv" placeholder="123">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="card-name">Name on Card</label>
+                    <input type="text" id="card-name" placeholder="John Doe">
+                </div>
+                <button id="pay-card-btn" class="btn primary-btn">Pay Now</button>
+            </div>
+            
+            <div id="cash-payment" class="payment-form" style="display: none;">
+                <p>You will pay ₹95.75 in cash to the driver upon completion of your ride.</p>
+                <button id="confirm-cash-btn" class="btn primary-btn">Confirm Booking</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>MBU Transport Connect</h3>
+                <p>Making transportation easy, fair, and reliable for MBU students.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="about.html">About Us</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                    <li><a href="faq.html">FAQs</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Contact</h3>
+                <p>Email: support@mbutransport.com</p>
+                <p>Emergency: +91 9876543210</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2023 MBU Transport Connect. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize map
+            const map = L.map('map').setView([13.6288, 79.4192], 14);
+            
+            // Add OpenStreetMap tile layer
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+                maxZoom: 19
+            }).addTo(map);
+            
+            // Custom icons
+            const userIcon = L.icon({
+                iconUrl:'../images/user-location.svg',
+                iconSize: [30, 30],
+                iconAnchor: [15, 15],
+                popupAnchor: [0, -15]
+            });
+            
+            const destinationIcon = L.icon({
+                iconUrl: '../images/destination.svg',
+                iconSize: [30, 30],
+                iconAnchor: [15, 15],
+                popupAnchor: [0, -15]
+            });
+            
+            const autoIcon = L.icon({
+                iconUrl: '../images/auto-icon.svg',
+                iconSize: [30, 30],
+                iconAnchor: [15, 15],
+                popupAnchor: [0, -15]
+            });
+            
+            // Add markers for user location and destination (initial placeholders)
+            const userMarker = L.marker([13.6288, 79.4192], {icon: userIcon, draggable: true})
+                .addTo(map)
+                .bindPopup('Your Location');
+                
+            const destMarker = L.marker([13.6300, 79.4210], {icon: destinationIcon, draggable: true})
+                .addTo(map)
+                .bindPopup('Destination');
+            
+            // Draw route between markers
+            let routeLine;
+            function updateRoute() {
+                const userLatLng = userMarker.getLatLng();
+                const destLatLng = destMarker.getLatLng();
+                
+                // Remove previous route if exists
+                if (routeLine) {
+                    map.removeLayer(routeLine);
+                }
+                
+                // Draw new route
+                routeLine = L.polyline([userLatLng, destLatLng], {color: '#0066cc', weight: 4, opacity: 0.7})
+                    .addTo(map);
+                
+                // Update form fields with coordinates
+                document.getElementById('pickup').value = `${userLatLng.lat.toFixed(4)}, ${userLatLng.lng.toFixed(4)}`;
+                document.getElementById('destination').value = `${destLatLng.lat.toFixed(4)}, ${destLatLng.lng.toFixed(4)}`;
+                
+                // Calculate distance and update fare
+                const distance = userLatLng.distanceTo(destLatLng) / 1000; // in km
+                updateFareEstimate(distance);
+            }
+            
+            // Update route when markers are moved
+            userMarker.on('dragend', updateRoute);
+            destMarker.on('dragend', updateRoute);
+            
+            // Initialize route
+            updateRoute();
+            
+            // Function to check if current time is peak hours (7-10 AM or 5-9 PM)
+            function isPeakHours() {
+                const now = new Date();
+                const hour = now.getHours();
+                return (hour >= 7 && hour <= 10) || (hour >= 17 && hour <= 21);
+            }
+            
+            // Function to update fare estimate based on distance
+            function updateFareEstimate(distance) {
+                const transportType = document.querySelector('input[name="transport-type"]:checked').value;
+                const passengers = parseInt(document.getElementById('passengers').value);
+                const rideType = document.getElementById('ride-type').value;
+                
+                // Base rates for different transport types
+                const rates = {
+                    auto: 15,      // ₹15 per km
+                    cab: 20,       // ₹20 per km
+                    bike: 10,      // ₹10 per km
+                    electric: 12   // ₹12 per km
+                };
+                
+                // Base fares
+                const baseFares = {
+                    auto: 30,
+                    cab: 50,
+                    bike: 20,
+                    electric: 25
+                };
+                
+                // Calculate fare components
+                const baseFare = baseFares[transportType];
+                const distanceFare = distance * rates[transportType];
+                const peakHours = isPeakHours();
+                const peakSurcharge = peakHours ? (baseFare + distanceFare) * 0.1 : 0;
+                
+                // Shared ride discount
+                let sharedDiscount = 0;
+                if (rideType === 'shared' && passengers > 1) {
+                    const discountPercentage = Math.min((passengers - 1) * 0.2, 0.4);
+                    sharedDiscount = (baseFare + distanceFare + peakSurcharge) * discountPercentage;
+                }
+                
+                // Calculate total fare
+                const totalFare = baseFare + distanceFare + peakSurcharge - sharedDiscount;
+                
+                // Update fare display
+                document.querySelector('.fare-estimate h3').textContent = 
+                    `Estimated Fare: ₹${Math.floor(totalFare)}-${Math.ceil(totalFare + 10)}`;
+                
+                // Update fare breakdown
+                document.querySelector('.fare-item:nth-child(1) span:last-child').textContent = `₹${baseFare.toFixed(2)}`;
+                document.querySelector('.fare-item:nth-child(2) span:first-child').textContent = `Distance (${distance.toFixed(1)} km)`;
+                document.querySelector('.fare-item:nth-child(2) span:last-child').textContent = `₹${distanceFare.toFixed(2)}`;
+                document.querySelector('.fare-item:nth-child(3) span:last-child').textContent = `₹${peakSurcharge.toFixed(2)}`;
+                document.querySelector('.fare-item:nth-child(4) span:last-child').textContent = `-₹${sharedDiscount.toFixed(2)}`;
+                document.querySelector('.fare-item.fare-total span:last-child').textContent = `₹${totalFare.toFixed(2)}`;
+            }
+            
+            // Listen for transport type changes
+            document.querySelectorAll('input[name="transport-type"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    const distance = userMarker.getLatLng().distanceTo(destMarker.getLatLng()) / 1000;
+                    updateFareEstimate(distance);
+                });
+            });
+            
+            // Listen for passenger count and ride type changes
+            document.getElementById('passengers').addEventListener('change', function() {
+                const distance = userMarker.getLatLng().distanceTo(destMarker.getLatLng()) / 1000;
+                updateFareEstimate(distance);
+            });
+            
+            document.getElementById('ride-type').addEventListener('change', function() {
+                const distance = userMarker.getLatLng().distanceTo(destMarker.getLatLng()) / 1000;
+                updateFareEstimate(distance);
+            });
+            
+            // Toggle fare breakdown
+            const showBreakdownBtn = document.getElementById('show-breakdown');
+            const fareBreakdown = document.getElementById('fare-breakdown');
+            
+            showBreakdownBtn.addEventListener('click', function() {
+                fareBreakdown.classList.toggle('visible');
+                showBreakdownBtn.textContent = fareBreakdown.classList.contains('visible') ? 'Hide Breakdown' : 'Show Breakdown';
+            });
+            
+            // Find available autos button
+            const findAutosBtn = document.getElementById('find-autos');
+            const availableAutos = document.getElementById('available-autos');
+            const autoList = availableAutos.querySelector('.auto-list');
+            
+            findAutosBtn.addEventListener('click', function() {
+                // Get selected transport type
+                const transportType = document.querySelector('input[name="transport-type"]:checked').value;
+                
+                // Update heading based on transport type
+                const transportHeading = {
+                    auto: 'Available Autos',
+                    cab: 'Available Cabs',
+                    bike: 'Available Bikes',
+                    electric: 'Available Electric Autos'
+                };
+                
+                document.querySelector('.available-autos h2').textContent = transportHeading[transportType];
+                
+                // Simulate loading vehicles
+                autoList.innerHTML = `<p>Searching for available ${transportType}s...</p>`;
+                
+                // Add vehicles to the map
+                const userLatLng = userMarker.getLatLng();
+                const destLatLng = destMarker.getLatLng();
+                
+                // Clear existing vehicle markers
+                map.eachLayer(layer => {
+                    if (layer._icon && layer._icon.classList.contains('vehicle-marker')) {
+                        map.removeLayer(layer);
+                    }
+                });
+                
+                // Simulate API call delay
+                setTimeout(function() {
+                    // Function to simulate vehicle locations based on type and user location
+                    function simulateVehicleLocations(type, userLatLng) {
+                        // Base coordinates near user location
+                        const baseLat = userLatLng.lat;
+                        const baseLng = userLatLng.lng;
+                        
+                        // Generate random offsets for realistic distribution
+                        function randomOffset() {
+                            return (Math.random() - 0.5) * 0.01; // Approx 500-1000m radius
+                        }
+                        
+                        // Driver names by vehicle type
+                        const driverNames = {
+                            auto: ['Rajesh K.', 'Suresh M.', 'Mahesh T.', 'Venkat R.', 'Ganesh P.'],
+                            cab: ['Amit S.', 'Rahul D.', 'Vikram J.', 'Sanjay P.', 'Kiran M.'],
+                            bike: ['Ravi T.', 'Ajay N.', 'Vijay S.', 'Sagar K.', 'Dinesh R.'],
+                            electric: ['Prakash E.', 'Sunil G.', 'Mohan E.', 'Ramesh K.', 'Naveen E.']
+                        };
+                        
+                        // Generate 5 vehicles of the requested type
+                        return driverNames[type].map((driver, index) => {
+                            return {
+                                id: `${type}${index + 1}`,
+                                type: type,
+                                driver: driver,
+                                lat: baseLat + randomOffset(),
+                                lng: baseLng + randomOffset(),
+                                available: Math.random() > 0.2 // 80% chance of being available
+                            };
+                        });
+                    }
+                    
+                    // Get simulated vehicle data
+                    const vehicles = simulateVehicleLocations(transportType, userLatLng);
+                    const availableVehicles = vehicles.filter(vehicle => vehicle.available);
+                    
+                    // Add markers for available vehicles
+                    availableVehicles.forEach(vehicle => {
+                        const vehicleMarker = L.marker([vehicle.lat, vehicle.lng], {icon: autoIcon})
+                            .addTo(map);
+                        
+                        // Add class to icon element for later identification
+                        if (vehicleMarker._icon) {
+                            vehicleMarker._icon.classList.add('vehicle-marker');
+                        }
+                        
+                        vehicleMarker.bindPopup(`
+                            <div class="vehicle-popup">
+                                <h4>${vehicle.type.charAt(0).toUpperCase() + vehicle.type.slice(1)} #${vehicle.id.replace(vehicle.type, '')}</h4>
+                                <p>Driver: ${vehicle.driver}</p>
+                                <p>Rating: ⭐ 4.8</p>
+                                <button class="popup-book-btn" data-vehicle-id="${vehicle.id}">Book Now</button>
+                            </div>
+                        `);
+                        
+                        vehicleMarker.on('popupopen', function() {
+                            const popupBookBtn = document.querySelector(`.popup-book-btn[data-vehicle-id="${vehicle.id}"]`);
+                            if (popupBookBtn) {
+                                popupBookBtn.addEventListener('click', function() {
+                                    showPaymentModal(vehicle);
+                                    vehicleMarker.closePopup();
+                                });
+                            }
+                        });
+                    });
+                    
+                    if (availableVehicles.length > 0) {
+                        autoList.innerHTML = '';
+                        
+                        availableVehicles.forEach(vehicle => {
+                            // Calculate distance from user
+                            const vehicleLatLng = L.latLng(vehicle.lat, vehicle.lng);
+                            const distanceFromUser = (userLatLng.distanceTo(vehicleLatLng) / 1000).toFixed(1);
+                            const arrivalTime = Math.ceil(distanceFromUser * 2); // Rough estimate: 2 min per km
+                            
+                            const vehicleCard = document.createElement('div');
+                            vehicleCard.className = 'auto-card';
+                            
+                            // Emoji based on vehicle type
+                            const vehicleEmoji = {
+                                auto: '🛺',
+                                cab: '🚕',
+                                bike: '🏍️',
+                                electric: '⚡🛺'
+                            };
+                            
+                            vehicleCard.innerHTML = `
+                                <div class="auto-info">
+                                    <h3>${vehicleEmoji[vehicle.type]} ${vehicle.type.charAt(0).toUpperCase() + vehicle.type.slice(1)} #${vehicle.id.replace(vehicle.type, '')}</h3>
+                                    <p>Driver: ${vehicle.driver}</p>
+                                    <p>Distance: ${distanceFromUser} km away</p>
+                                    <p>Estimated arrival: ${arrivalTime} mins</p>
+                                    <p>Rating: ⭐ 4.8</p>
+                                </div>
+                                <div class="auto-actions">
+                                    <button data-vehicle-id="${vehicle.id}">Book Now</button>
+                                </div>
+                            `;
+                            autoList.appendChild(vehicleCard);
+                            
+                            // Add booking event listener
+                            const bookBtn = vehicleCard.querySelector('button');
+                            bookBtn.addEventListener('click', function() {
+                                showPaymentModal(vehicle);
+                            });
+                        });
+                    } else {
+                        autoList.innerHTML = `<p>No ${transportType}s available at the moment. Please try again later.</p>`;
+                    }
+                }, 1500);
+            });
+            
+            // Payment Modal Functionality
+            const modal = document.getElementById('payment-modal');
+            const closeModal = document.querySelector('.close-modal');
+            const paymentMethods = document.querySelectorAll('input[name="payment-method"]');
+            const paymentForms = document.querySelectorAll('.payment-form');
+            
+            // Close modal when clicking the X
+            closeModal.addEventListener('click', function() {
+                modal.style.display = 'none';
+            });
+            
+            // Close modal when clicking outside the modal content
+            window.addEventListener('click', function(event) {
+                if (event.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+            
+            // Switch between payment methods
+            paymentMethods.forEach(method => {
+                method.addEventListener('change', function() {
+                    // Hide all payment forms
+                    paymentForms.forEach(form => {
+                        form.style.display = 'none';
+                    });
+                    
+                    // Show the selected payment form
+                    document.getElementById(`${this.value}-payment`).style.display = 'block';
+                });
+            });
+            
+            // Handle payment button clicks
+            document.getElementById('pay-upi-btn').addEventListener('click', processPayment);
+            document.getElementById('pay-card-btn').addEventListener('click', processPayment);
+            document.getElementById('confirm-cash-btn').addEventListener('click', processPayment);
+        });
+        
+        // Function to show payment modal
+        function showPaymentModal(vehicle) {
+            const modal = document.getElementById('payment-modal');
+            const modalFare = document.getElementById('modal-fare');
+            const modalTotal = document.getElementById('modal-total');
+            
+            // Get vehicle type and format it for display
+            const vehicleType = vehicle.type ? vehicle.type.charAt(0).toUpperCase() + vehicle.type.slice(1) : 'Auto';
+            
+            // Emoji based on vehicle type
+            const vehicleEmoji = {
+                auto: '🛺',
+                cab: '🚕',
+                bike: '🏍️',
+                electric: '⚡🛺'
+            };
+            
+            // Get fare from the fare breakdown
+            const fareTotal = document.querySelector('.fare-total span:last-child').textContent;
+            modalFare.textContent = fareTotal;
+            
+            // Calculate total (fare + convenience fee)
+            const fare = parseFloat(fareTotal.replace('₹', ''));
+            const convenienceFee = 5.00;
+            const total = fare + convenienceFee;
+            modalTotal.textContent = `₹${total.toFixed(2)}`;
+            
+            // Update cash payment text
+            document.querySelector('#cash-payment p').textContent = 
+                `You will pay ₹${total.toFixed(2)} in cash to the ${vehicleType.toLowerCase()} driver upon completion of your ride.`;
+            
+            // Show the modal
+            modal.style.display = 'block';
+            
+            // Update payment summary with emoji and vehicle type
+            const emoji = vehicleEmoji[vehicle.type] || '🛺';
+            document.querySelector('.modal-content h2').textContent = `${emoji} ${vehicleType} Payment`;
+        }
+        
+        // Function to process payment
+        function processPayment() {
+            const modal = document.getElementById('payment-modal');
+            const selectedMethod = document.querySelector('input[name="payment-method"]:checked').value;
+            
+            // Simulate payment processing
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <h2>Processing Payment</h2>
+                    <div style="text-align: center; padding: 2rem;">
+                        <div class="loading-spinner"></div>
+                        <p>Please wait while we process your payment...</p>
+                    </div>
+                </div>
+            `;
+            
+            // Simulate payment completion after delay
+            setTimeout(function() {
+                modal.innerHTML = `
+                    <div class="modal-content">
+                        <h2>Booking Confirmed!</h2>
+                        <div style="text-align: center; padding: 2rem;">
+                            <div class="success-checkmark">✓</div>
+                            <p>Your ride has been booked successfully!</p>
+                            <p>Payment Method: ${selectedMethod.toUpperCase()}</p>
+                            <p>Your driver will arrive in approximately 3 minutes.</p>
+                            <p>You can track your ride in the 'Track Ride' section.</p>
+                            <button id="close-success" class="btn primary-btn">Close</button>
+                        </div>
+                    </div>
+                `;
+                
+                // Add event listener to close button
+                document.getElementById('close-success').addEventListener('click', function() {
+                    modal.style.display = 'none';
+                    window.location.href = '/html/tracking.html'; // Redirect to tracking page
+                });
+            }, 2000);
+        }
+    </script>
+    
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section about">
+                    <h3>MBU Transport Connect</h3>
+                    <p>Your trusted campus transportation solution, connecting students with safe and reliable rides across campus and beyond.</p>
+                </div>
+                
+                <div class="footer-section links">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="booking.html">Book Auto</a></li>
+                        <li><a href="tracking.html">Track Ride</a></li>
+                        <li><a href="share.html">Share Ride</a></li>
+                        <li><a href="login.html">Login</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section contact">
+                    <h3>Contact Info</h3>
+                    <p><i class="icon-email"></i> support@mbutransport.edu</p>
+                    <p><i class="icon-phone"></i> (555) 123-4567</p>
+                    <p><i class="icon-emergency"></i> Emergency: (555) 911-0123</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            <div class="container">
+                <p>&copy; 2023 MBU Transport Connect. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

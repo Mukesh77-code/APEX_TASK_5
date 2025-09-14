@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Share Ride - MBU Transport Connect</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Additional styles specific to share ride page */
+        .share-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .tab {
+            padding: 1rem 2rem;
+            cursor: pointer;
+            font-weight: 500;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .tab.active {
+            color: #0066cc;
+            border-bottom-color: #0066cc;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .share-form {
+            display: grid;
+            gap: 1.5rem;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .form-group label {
+            font-weight: 500;
+        }
+        
+        .form-group input, .form-group select, .form-group textarea {
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        
+        .available-rides {
+            margin-top: 2rem;
+        }
+        
+        .ride-list {
+            display: grid;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .ride-card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .ride-header {
+            background-color: #f8f9fa;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .ride-body {
+            padding: 1rem;
+        }
+        
+        .ride-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .ride-detail {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .detail-label {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .detail-value {
+            font-weight: 500;
+        }
+        
+        .passengers {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        
+        .passenger {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            color: #666;
+        }
+        
+        .ride-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 1rem;
+            gap: 1rem;
+        }
+        
+        .filter-options {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .filter-option {
+            background-color: #f8f9fa;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+        
+        .filter-option.active {
+            background-color: #0066cc;
+            color: white;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: #666;
+        }
+        
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .ride-details {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo">
+                <img src="logo.svg" alt="MBU Transport Connect Logo">
+                <h1>MBU Transport Connect</h1>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="booking.html">Book Auto</a></li>
+                    <li><a href="tracking.html">Track Ride</a></li>
+                    <li><a href="share.html" class="active">Share Ride</a></li>
+                    <li><a href="login.html">Login</a></li>
+                </ul>
+                <div class="mobile-menu-btn">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="share-container">
+            <h1>Share a Ride</h1>
+            <p>Save money and reduce wait times by sharing rides with fellow students.</p>
+            
+            <div class="tabs">
+                <div class="tab active" data-tab="find-ride">Find a Ride</div>
+                <div class="tab" data-tab="create-ride">Create a Ride</div>
+            </div>
+            
+            <div class="tab-content active" id="find-ride">
+                <div class="filter-options">
+                    <div class="filter-option active">All</div>
+                    <div class="filter-option">Today</div>
+                    <div class="filter-option">Tomorrow</div>
+                    <div class="filter-option">To Tirupati</div>
+                    <div class="filter-option">To MBU</div>
+                </div>
+                
+                <div class="available-rides">
+                    <h2>Available Shared Rides</h2>
+                    <div class="ride-list">
+                        <div class="ride-card">
+                            <div class="ride-header">
+                                <div>
+                                    <h3>MBU Campus → Tirupati Bus Stand</h3>
+                                    <p>Today, 5:30 PM</p>
+                                </div>
+                                <div>
+                                    <span class="detail-value">₹60</span>
+                                    <span class="detail-label">/person</span>
+                                </div>
+                            </div>
+                            <div class="ride-body">
+                                <div class="ride-details">
+                                    <div class="ride-detail">
+                                        <span class="detail-label">Created by</span>
+                                        <span class="detail-value">Priya S.</span>
+                                    </div>
+                                    <div class="ride-detail">
+                                        <span class="detail-label">Seats Available</span>
+                                        <span class="detail-value">2/4</span>
+                                    </div>
+                                    <div class="ride-detail">
+                                        <span class="detail-label">Pickup Point</span>
+                                        <span class="detail-value">Main Gate</span>
+                                    </div>
+                                    <div class="ride-detail">
+                                        <span class="detail-label">Estimated Time</span>
+                                        <span class="detail-value">15 mins</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="passengers">
+                                    <div class="passenger">PS</div>
+                                    <div class="passenger">RK</div>
+                                    <div class="passenger">+2</div>
+                                </div>
+                                
+                                <div class="ride-actions">
+                                    <button class="btn secondary-btn">View Details</button>
+                                    <button class="btn primary-btn">Join Ride</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="ride-card">
+                            <div class="ride-header">
+                                <div>
+                                    <h3>MBU Campus → Tirupati Railway Station</h3>
+                                    <p>Tomorrow, 9:00 AM</p>
+                                </div>
+                                <div>
+                                    <span class="detail-value">₹70</span>
+                                    <span class="detail-label">/person</span>
+                                </div>
+                            </div>
+                            <div class="ride-body">
+                                <div class="ride-details">
+                                    <div class="ride-detail">
+                                        <span class="detail-label">Created by</span>
+                                        <span class="detail-value">Rahul M.</span>
+                                    </div>
+                                    <div class="ride-detail">
+                                        <span class="detail-label">Seats Available</span>
+                                        <span class="detail-value">3/4</span>
+                                    </div>
+                                    <div class="ride-detail">
+                                        <span class="detail-label">Pickup Point</span>
+                                        <span class="detail-value">Hostel Block C</span>
+                                    </div>
+                                    <div class="ride-detail">
+                                        <span class="detail-label">Estimated Time</span>
+                                        <span class="detail-value">20 mins</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="passengers">
+                                    <div class="passenger">RM</div>
+                                    <div class="passenger">+3</div>
+                                </div>
+                                
+                                <div class="ride-actions">
+                                    <button class="btn secondary-btn">View Details</button>
+                                    <button class="btn primary-btn">Join Ride</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="ride-card">
+                            <div class="ride-header">
+                                <div>
+                                    <h3>Tirupati Bus Stand → MBU Campus</h3>
+                                    <p>Today, 8:00 PM</p>
+                                </div>
+                                <div>
+                                    <span class="detail-value">₹65</span>
+                                    <span class="detail-label">/person</span>
+                                </div>
+                            </div>
+                            <div class="ride-body">
+                                <div class="ride-details">
+                                    <div class="ride-detail">
+                                        <span class="detail-label">Created by</span>
+                                        <span class="detail-value">Aditya K.</span>
+                                    </div>
+                                    <div class="ride-detail">
+                                        <span class="detail-label">Seats Available</span>
+                                        <span class="detail-value">1/4</span>
+                                    </div>
+                                    <div class="ride-detail">
+                                        <span class="detail-label">Pickup Point</span>
+                                        <span class="detail-value">Bus Stand Gate 2</span>
+                                    </div>
+                                    <div class="ride-detail">
+                                        <span class="detail-label">Estimated Time</span>
+                                        <span class="detail-value">15 mins</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="passengers">
+                                    <div class="passenger">AK</div>
+                                    <div class="passenger">SV</div>
+                                    <div class="passenger">NP</div>
+                                    <div class="passenger">+1</div>
+                                </div>
+                                
+                                <div class="ride-actions">
+                                    <button class="btn secondary-btn">View Details</button>
+                                    <button class="btn primary-btn">Join Ride</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="create-ride">
+                <form class="share-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="from">From</label>
+                            <input type="text" id="from" placeholder="MBU Campus" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="to">To</label>
+                            <input type="text" id="to" placeholder="Tirupati Bus Stand" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="date">Date</label>
+                            <input type="date" id="date" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="time">Time</label>
+                            <input type="time" id="time" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="seats">Available Seats</label>
+                            <select id="seats" required>
+                                <option value="1">1</option>
+                                <option value="2">2</option>
+                                <option value="3" selected>3</option>
+                                <option value="4">4</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="pickup">Pickup Point</label>
+                            <input type="text" id="pickup" placeholder="Main Gate" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="notes">Additional Notes</label>
+                        <textarea id="notes" rows="3" placeholder="Any specific instructions or information for co-passengers"></textarea>
+                    </div>
+                    
+                    <div class="fare-estimate">
+                        <h3>Estimated Fare: ₹90 (₹30/person with 3 co-passengers)</h3>
+                        <p>The fare will be divided equally among all passengers.</p>
+                    </div>
+                    
+                    <button type="button" class="btn primary-btn">Create Shared Ride</button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>MBU Transport Connect</h3>
+                <p>Making transportation easy, fair, and reliable for MBU students.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="about.html">About Us</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                    <li><a href="faq.html">FAQs</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Contact</h3>
+                <p>Email: support@mbutransport.com</p>
+                <p>Emergency: +91 9876543210</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2023 MBU Transport Connect. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Tab switching
+            const tabs = document.querySelectorAll('.tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    // Remove active class from all tabs and contents
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tabContents.forEach(c => c.classList.remove('active'));
+                    
+                    // Add active class to clicked tab and corresponding content
+                    this.classList.add('active');
+                    const tabId = this.getAttribute('data-tab');
+                    document.getElementById(tabId).classList.add('active');
+                });
+            });
+            
+            // Filter options
+            const filterOptions = document.querySelectorAll('.filter-option');
+            
+            filterOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    filterOptions.forEach(o => o.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Filter logic would go here in a real application
+                    // For now, we'll just show a message
+                    const filterText = this.textContent;
+                    if (filterText !== 'All') {
+                        alert(`Filtering rides by: ${filterText}`);
+                    }
+                });
+            });
+            
+            // Join ride buttons
+            const joinButtons = document.querySelectorAll('.primary-btn');
+            
+            joinButtons.forEach(button => {
+                if (button.textContent === 'Join Ride') {
+                    button.addEventListener('click', function() {
+                        const rideCard = this.closest('.ride-card');
+                        const destination = rideCard.querySelector('h3').textContent;
+                        const time = rideCard.querySelector('.ride-header p').textContent;
+                        
+                        alert(`You have successfully joined the shared ride to ${destination} at ${time}. You can track your ride in the 'Track Ride' section.`);
+                    });
+                } else if (button.textContent === 'Create Shared Ride') {
+                    button.addEventListener('click', function() {
+                        const from = document.getElementById('from').value;
+                        const to = document.getElementById('to').value;
+                        const date = document.getElementById('date').value;
+                        const time = document.getElementById('time').value;
+                        
+                        if (from && to && date && time) {
+                            alert(`Your shared ride from ${from} to ${to} on ${date} at ${time} has been created successfully. Other students can now join your ride.`);
+                            
+                            // Reset form
+                            document.querySelector('.share-form').reset();
+                            
+                            // Switch to find tab
+                            tabs[0].click();
+                        } else {
+                            alert('Please fill in all required fields.');
+                        }
+                    });
+                }
+            });
+            
+            // View details buttons
+            const viewButtons = document.querySelectorAll('.secondary-btn');
+            
+            viewButtons.forEach(button => {
+                if (button.textContent === 'View Details') {
+                    button.addEventListener('click', function() {
+                        const rideCard = this.closest('.ride-card');
+                        const destination = rideCard.querySelector('h3').textContent;
+                        const time = rideCard.querySelector('.ride-header p').textContent;
+                        const creator = rideCard.querySelector('.ride-detail:first-child .detail-value').textContent;
+                        
+                        alert(`Ride Details:\n\nRoute: ${destination}\nTime: ${time}\nCreated by: ${creator}\n\nAdditional Information:\nThe creator will contact you with further details once you join the ride.`);
+                    });
+                }
+            });
+        });
+    </script>
+    
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>MBU Transport Connect</h3>
+                    <p>Making transportation easy, affordable, and transparent for MBU students. Never worry about getting stranded or paying unfair prices again.</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="booking.html">Book a Ride</a></li>
+                        <li><a href="tracking.html">Track Ride</a></li>
+                        <li><a href="share.html">Share Ride</a></li>
+                        <li><a href="login.html">Login/Register</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Contact</h3>
+                    <p>Email: support@mbutransport.com</p>
+                    <p>Phone: +91 1234567890</p>
+                    <p>Emergency: +91 9876543210</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2023 MBU Transport Connect. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

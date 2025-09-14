@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80">
+  <circle cx="40" cy="40" r="38" fill="#e67e22" opacity="0.2" />
+  <g transform="translate(20, 20)">
+    <!-- People Sharing Icon -->
+    <circle cx="10" cy="15" r="8" fill="#e67e22" />
+    <circle cx="30" cy="15" r="8" fill="#e67e22" />
+    
+    <!-- Person Silhouettes -->
+    <circle cx="10" cy="12" r="4" fill="white" />
+    <path d="M5,25 C5,20 15,20 15,25" fill="white" />
+    
+    <circle cx="30" cy="12" r="4" fill="white" />
+    <path d="M25,25 C25,20 35,20 35,25" fill="white" />
+    
+    <!-- Connection Line -->
+    <line x1="18" y1="15" x2="22" y2="15" stroke="#e67e22" stroke-width="2" />
+    <polygon points="22,13 26,15 22,17" fill="#e67e22" />
+  </g>
+</svg>
